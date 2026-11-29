@@ -60,6 +60,7 @@ export interface MonthlyBudgetRecord {
   salary: number;
   fixedExpensesTarget?: number | null;
   variableExpensesTarget?: number | null;
+  variableReallocations?: { amount: number }[];
   isVariableExpensesModified?: boolean;
 }
 
