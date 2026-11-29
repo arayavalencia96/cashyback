@@ -1254,15 +1254,26 @@ export class HistoryService {
     const defaultVariableExpensesTarget = this.roundMoney(
       budget?.variableExpensesTarget ?? (salary > 0 ? salary * 0.2 : 0),
     );
+    const variableReallocated = this.roundMoney(
+      (budget?.variableReallocations ?? []).reduce(
+        (total, item) => total + item.amount,
+        0,
+      ),
+    );
 
     if (fixedExpensesBaseTotal <= 0) {
       return {
         fixedExpensesTarget: defaultFixedExpensesTarget,
-        variableExpensesTarget: defaultVariableExpensesTarget,
+        variableExpensesTarget: this.roundMoney(
+          defaultVariableExpensesTarget + variableReallocated,
+        ),
         savingsInvestmentTarget: this.roundMoney(
           Math.max(
             0,
-            salary - defaultFixedExpensesTarget - defaultVariableExpensesTarget,
+            salary -
+              defaultFixedExpensesTarget -
+              defaultVariableExpensesTarget -
+              variableReallocated,
           ),
         ),
       };
@@ -1272,7 +1283,7 @@ export class HistoryService {
     const remainingAfterFixedExpenses = this.roundMoney(
       Math.max(0, salary - fixedExpensesTarget),
     );
-    const variableExpensesTarget = budget?.isVariableExpensesModified
+    const variableExpensesBase = budget?.isVariableExpensesModified
       ? this.roundMoney(
           Math.max(
             0,
@@ -1283,6 +1294,9 @@ export class HistoryService {
           ),
         )
       : this.roundMoney(remainingAfterFixedExpenses * 0.4);
+    const variableExpensesTarget = this.roundMoney(
+      variableExpensesBase + variableReallocated,
+    );
     const savingsInvestmentTarget = this.roundMoney(
       Math.max(0, salary - fixedExpensesTarget - variableExpensesTarget),
     );

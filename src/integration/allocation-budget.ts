@@ -84,6 +84,14 @@ export function assignedFromBudget(
     budget.variableExpensesTarget == null
       ? Math.round(salary * 0.2)
       : moneyMinor(budget.variableExpensesTarget);
+  const variableReallocated = Array.isArray(budget.variableReallocations)
+    ? safeMinor(
+        budget.variableReallocations.reduce<number>((total, item) => {
+          const amount = record(item).amount;
+          return total + moneyMinor(amount);
+        }, 0),
+      )
+    : 0;
   let fixedPesos = 0;
   for (const expense of expenses) {
     if (
@@ -101,8 +109,12 @@ export function assignedFromBudget(
   const fixed = moneyMinor(fixedPesos);
   if (fixed === 0) return Math.max(0, salary - fixedTarget - variableTarget);
   const remaining = Math.max(0, salary - fixed);
-  const variable = budget.isVariableExpensesModified
-    ? Math.min(variableTarget, remaining)
+  const variableBase = budget.isVariableExpensesModified
+    ? variableTarget
     : Math.round(remaining * 0.4);
+  const variable = Math.min(
+    safeMinor(variableBase + variableReallocated),
+    remaining,
+  );
   return safeMinor(Math.max(0, remaining - variable));
 }
